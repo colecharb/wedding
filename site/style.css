@@ -1,0 +1,173 @@
+@font-face {
+  font-family: Cardo;
+  src: url(fonts/cardo-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Cardo;
+  font-weight: 700;
+  src: url(fonts/cardo-latin-700-normal.woff2) format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --paper: #fef0d3;
+  --ink: #75624a;
+  --ink-dark: #5a4934;
+  --measure: 32rem;
+
+  /* One pixel of the original 1080px card. Every drawing is sized and placed
+     in these units, so the artwork keeps the scale it has on paper. */
+  --u: min(100vw / 1010, 1.2px);
+
+  /* On wide screens the top drawings slide outward to clear the body text. */
+  --spread: clamp(0px, (100vw - 1010 * var(--u)) / 2, 70px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+
+body {
+  background: var(--paper) url(art/paper.webp);
+  color: var(--ink-dark);
+  font: 1.25rem/1.6 Cardo, Georgia, serif;
+  text-align: center;
+  overflow-x: clip;
+}
+
+img { display: block; height: auto; }
+
+.body {
+  position: relative;
+  width: min(var(--measure), 100% - 3rem);
+  margin-inline: auto;
+}
+
+p { text-wrap: balance; }
+p + p { margin-top: 1em; }
+
+h2 {
+  color: var(--ink);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .25em;
+}
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+
+.pending { font-style: italic; }
+
+/* ---- Top of the card ---- */
+
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: max(100svh, 790 * var(--u));
+  padding-block: 3rem;
+}
+
+.frame { position: absolute; top: calc(50% - 365 * var(--u)); }
+/* Offsets are measured from the card's centre line, x = 540. */
+.top-left {
+  width: calc(339 * var(--u));
+  left: calc(50% - 489 * var(--u) - var(--spread));
+}
+.top-right {
+  width: calc(263 * var(--u));
+  margin-top: calc(49 * var(--u));
+  left: calc(50% + 199 * var(--u) + var(--spread));
+}
+
+.lead { font-size: 1.5rem; color: var(--ink); }
+
+h1 {
+  display: grid;
+  justify-items: center;
+  gap: 2.4rem;
+  margin-block: 2.6rem 3rem;
+}
+h1 .cole { width: calc(153 * var(--name)); }
+h1 .ampersand { width: calc(34 * var(--name)); }
+h1 .clementina { width: calc(317 * var(--name)); }
+h1 { --name: clamp(.6px, 100vw / 1000, 1.2px); }
+
+.when { font-size: 1.5rem; line-height: 1.55; color: var(--ink); }
+.when + p { margin-top: 1.75rem; }
+
+/* ---- Middle ---- */
+
+section { position: relative; padding-block: 5.5rem; }
+
+.drift {
+  position: absolute;
+  top: calc(5rem + var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+}
+.drift.left  { right: calc(50% + var(--measure) / 2 + 44 * var(--u)); }
+.drift.right { left:  calc(50% + var(--measure) / 2 + 44 * var(--u)); }
+
+/* ---- Foot of the card ---- */
+
+footer {
+  --u: min(100vw / 960, 1.2px);
+  position: relative;
+  height: calc(609 * var(--u));
+  margin-bottom: 4rem;
+}
+footer img {
+  position: absolute;
+  width: calc(925 * var(--u));
+  left: calc(50% - 451 * var(--u));
+}
+footer p {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(290 * var(--u));
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+/* The side branches climb past the last section's text. */
+@media (min-width: 64rem) {
+  .last { padding-bottom: 0; }
+  footer { margin-top: calc(-190 * var(--u)); }
+}
+
+/* ---- No margins to speak of: drawings bleed off the edges or sit inline ---- */
+
+@media (max-width: 63.99rem) {
+  :root { --u: min(100vw / 980, 1px); }
+  .drift.right { display: none; }
+  .drift.left {
+    position: static;
+    margin: 0 auto 1.75rem;
+    width: calc(var(--w) * .85px);
+  }
+  section { padding-block: 3rem; }
+  .last { padding-bottom: 1rem; }
+}
+
+@media (max-width: 40rem) {
+  /* Larger than fits, so the seaweed runs off the edges instead of shrinking.
+     The spread keeps 120px clear either side of centre for the date. */
+  :root {
+    --u: calc(100vw / 700);
+    --spread: max(8px, 120px - 199 * var(--u));
+  }
+  .hero { min-height: min(100svh, 44rem); }
+  body { font-size: 1.125rem; }
+  .lead, .when, footer p { font-size: 1.25rem; }
+  h1 { gap: 1.7rem; margin-block: 1.8rem 2.2rem; }
+  h2 { font-size: 2rem; }
+  footer { margin-bottom: 2.5rem; }
+}
