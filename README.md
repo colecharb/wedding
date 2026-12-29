@@ -8,7 +8,7 @@ python3 -m http.server -d site
 
 Then open http://localhost:8000.
 
-- `site/`: everything that gets deployed. Text lives in `index.html`.
+- `site/`: everything that gets deployed (`vercel.json` points Vercel here). Text lives in `index.html`.
 - `source/`: the original save-the-date, and the script that cuts the drawings out of it.
 
 ## Changing things
