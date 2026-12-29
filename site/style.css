@@ -16,24 +16,32 @@
   --ink-dark: #5a4934;
   --measure: 32rem;
 
-  /* One pixel of the original 1080px card. Every drawing is sized and placed
-     in these units, so the artwork keeps the scale it has on paper. */
-  --u: min(100vw / 1010, 1.2px);
+  /* One pixel of the original 1080px card. The drawings are sized in these, so
+     they keep the scale they have on paper. The side drawings shrink to fit
+     beside the text; --base is the scale of the urchins and lower branches. */
+  --u: min((50vw - 17.25rem) / 310, 1.2px);
+  --base: clamp(1.1px, 100vw / 1100, 1.2px);
 
-  /* On wide screens the top drawings slide outward to clear the body text. */
-  --spread: clamp(0px, (100vw - 1010 * var(--u)) / 2, 70px);
+  /* How tall the drawings are compared with the page and the window. Lower
+     means closer together and slower. Much below this, the urchins would
+     catch up with the last lines of text on their way in. */
+  --art: 60% + 45vh;
+
+  --hero: max(100svh, 790 * var(--u));
 }
 
 * { box-sizing: border-box; margin: 0; }
 
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   background: var(--paper) url(art/paper.webp);
   color: var(--ink-dark);
   font: 1.25rem/1.6 Cardo, Georgia, serif;
   text-align: center;
-  overflow-x: clip;
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 4rem;
 }
 
 img { display: block; height: auto; }
@@ -66,26 +74,81 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
 
 .pending { font-style: italic; }
 
+/* ---- Margin drawings ---- */
+
+/* Exactly as tall as the page, whatever is on it: 100cqh below is that height. */
+.margins {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.art {
+  display: grid;
+  grid-template: 1fr auto / repeat(2, minmax(0, 1fr)); /* art may overhang */
+  height: 100%;
+  min-height: max-content;
+  padding-top: calc((var(--hero) - 736 * var(--u)) / 2);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+}
+.side::after { content: ""; } /* leaves a gap above the base, too */
+.side img {
+  flex: none;
+  width: calc(var(--w) * var(--u));
+  margin-top: calc(var(--down, 0) * var(--u));
+}
+.left  { align-items: end;   margin-right: calc(var(--measure) / 2 + 1.25rem); }
+.right { align-items: start; margin-left:  calc(var(--measure) / 2 + 1.25rem); }
+.left  img { margin-right: calc(var(--in, 0) * var(--u)); }
+.right img { margin-left:  calc(var(--in, 0) * var(--u)); }
+
+.base {
+  grid-column: 1 / -1;
+  width: calc(925 * var(--base));
+  margin-left: calc(50% - 451 * var(--base));
+  margin-bottom: 4rem;
+}
+
+@container (max-height: 3200px) {
+  .extra { display: none; }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .art {
+    height: min(100%, var(--art));
+    animation: drift 1s linear both paused;
+    animation-delay: calc(var(--progress, 0) * -1s);
+  }
+  @supports (animation-timeline: scroll()) {
+    .art {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Top of the drawings on top of the page, to bottom on bottom. */
+@keyframes drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100cqh - 100%)); }
+}
+
 /* ---- Top of the card ---- */
 
 .hero {
-  position: relative;
   display: grid;
   align-items: center;
-  min-height: max(100svh, 790 * var(--u));
+  min-height: var(--hero);
   padding-block: 3rem;
-}
-
-.frame { position: absolute; top: calc(50% - 365 * var(--u)); }
-/* Offsets are measured from the card's centre line, x = 540. */
-.top-left {
-  width: calc(339 * var(--u));
-  left: calc(50% - 489 * var(--u) - var(--spread));
-}
-.top-right {
-  width: calc(263 * var(--u));
-  margin-top: calc(49 * var(--u));
-  left: calc(50% + 199 * var(--u) + var(--spread));
 }
 
 .lead { font-size: 1.5rem; color: var(--ink); }
@@ -106,33 +169,15 @@ h1 { --name: clamp(.6px, 100vw / 1000, 1.2px); }
 
 /* ---- Middle ---- */
 
-section { position: relative; padding-block: 5.5rem; }
+section { padding-block: 5.5rem; }
 
-.drift {
-  position: absolute;
-  top: calc(5rem + var(--y) * var(--u));
-  width: calc(var(--w) * var(--u));
-}
-.drift.left  { right: calc(50% + var(--measure) / 2 + 44 * var(--u)); }
-.drift.right { left:  calc(50% + var(--measure) / 2 + 44 * var(--u)); }
+.inline { display: none; }
 
 /* ---- Foot of the card ---- */
 
 footer {
-  --u: min(100vw / 960, 1.2px);
-  position: relative;
-  height: calc(609 * var(--u));
-  margin-bottom: 4rem;
-}
-footer img {
-  position: absolute;
-  width: calc(925 * var(--u));
-  left: calc(50% - 451 * var(--u));
-}
-footer p {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(290 * var(--u));
+  height: calc(609 * var(--base));
+  padding-top: calc(210 * var(--base));
   font-size: 1.5rem;
   color: var(--ink);
 }
@@ -140,34 +185,44 @@ footer p {
 /* The side branches climb past the last section's text. */
 @media (min-width: 64rem) {
   .last { padding-bottom: 0; }
-  footer { margin-top: calc(-190 * var(--u)); }
+  footer { margin-top: calc(-190 * var(--base)); }
 }
 
-/* ---- No margins to speak of: drawings bleed off the edges or sit inline ---- */
+/* ---- No margins to speak of: the top and base stay put, and the loose pieces
+        move in above the headings ---- */
 
 @media (max-width: 63.99rem) {
-  :root { --u: min(100vw / 980, 1px); }
-  .drift.right { display: none; }
-  .drift.left {
-    position: static;
+  :root {
+    --u: min(100vw / 980, 1px);
+    --base: min(100vw / 960, 1.2px);
+    --clear: calc(199 * var(--u));
+  }
+  .drift { display: none; }
+  /* Back to the card's own spacing around its centre line. */
+  .left  { margin-right: calc(var(--clear) - 49 * var(--u)); }
+  .right { margin-left: var(--clear); }
+
+  .inline {
+    display: block;
     margin: 0 auto 1.75rem;
     width: calc(var(--w) * .85px);
   }
   section { padding-block: 3rem; }
   .last { padding-bottom: 1rem; }
+  footer { padding-top: calc(290 * var(--base)); }
 }
 
 @media (max-width: 40rem) {
-  /* Larger than fits, so the seaweed runs off the edges instead of shrinking.
-     The spread keeps 120px clear either side of centre for the date. */
+  /* Larger than fits, so the seaweed runs off the edges instead of shrinking,
+     with 120px clear either side of centre for the date. */
   :root {
     --u: calc(100vw / 700);
-    --spread: max(8px, 120px - 199 * var(--u));
+    --clear: max(199 * var(--u) + 8px, 120px);
+    --hero: clamp(36rem, 100svh, 44rem);
   }
-  .hero { min-height: min(100svh, 44rem); }
-  body { font-size: 1.125rem; }
-  .lead, .when, footer p { font-size: 1.25rem; }
+  body { font-size: 1.125rem; padding-bottom: 2.5rem; }
+  .lead, .when, footer { font-size: 1.25rem; }
   h1 { gap: 1.7rem; margin-block: 1.8rem 2.2rem; }
   h2 { font-size: 2rem; }
-  footer { margin-bottom: 2.5rem; }
+  .base { margin-bottom: 2.5rem; }
 }
