@@ -178,7 +178,7 @@ section { padding-block: 5.5rem; }
 
 footer {
   height: calc(609 * var(--base));
-  padding-top: calc(210 * var(--base));
+  padding-top: calc(310 * var(--base));
   font-size: 1.5rem;
   color: var(--ink);
 }
@@ -209,7 +209,7 @@ footer {
     width: calc(var(--w) * .85px);
   }
   section { padding-block: 3rem; }
-  .last { padding-bottom: 1rem; }
+  .last { padding-bottom: 3rem; }
   footer { padding-top: calc(290 * var(--base)); }
 }
 
