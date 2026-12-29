@@ -84,6 +84,7 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
   container-type: size;
   overflow: clip;
   pointer-events: none;
+  opacity: .75;
 }
 
 .art {
@@ -171,7 +172,7 @@ h1 { --name: clamp(.6px, 100vw / 1000, 1.2px); }
 
 section { padding-block: 5.5rem; }
 
-.inline { display: none; }
+.inline { display: none; opacity: .75; }
 
 /* ---- Foot of the card ---- */
 
